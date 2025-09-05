@@ -83,20 +83,20 @@ const AppHeader: React.FC = () => {
             {/* Cross Icon */}
           </button>
 
-          <Link href="/" className="lg:hidden">
+          <Link href="/" className="lg:hidden" aria-label="AntennaForge Home">
             <Image
-              width={154}
-              height={32}
+              width={164}
+              height={36}
               className="dark:hidden"
-              src="./images/logo/logo.svg"
-              alt="Logo"
+              src="/images/logo/logo.svg"
+              alt="AntennaForge"
             />
             <Image
-              width={154}
-              height={32}
+              width={164}
+              height={36}
               className="hidden dark:block"
-              src="./images/logo/logo-dark.svg"
-              alt="Logo"
+              src="/images/logo/logo-dark.svg"
+              alt="AntennaForge"
             />
           </Link>
 

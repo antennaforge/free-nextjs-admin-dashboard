@@ -1,5 +1,11 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Agents | AntennaForge",
+  description: "Live AntennaForge agents with status and uptime",
+};
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { listAgents } from "@/lib/agents";
 import type { AgentSummary } from "@/types/agent";
