@@ -15,6 +15,9 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
   if (opts.projectId) {
     headers[afConfig.projectIdHeader] = opts.projectId;
   }
+  if (afConfig.apiAuthToken && !headers['Authorization'] && !headers['authorization']) {
+    headers['Authorization'] = `Bearer ${afConfig.apiAuthToken}`;
+  }
   const res = await fetch(`${afConfig.apiBaseUrl}${path}`, {
     ...opts,
     headers,

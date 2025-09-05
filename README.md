@@ -42,6 +42,7 @@ NEXT_PUBLIC_AF_WS_URL=http://localhost:8050
 NEXT_PUBLIC_AF_EVENTS_PROTOCOL=poll   # ws | sse | poll
 NEXT_PUBLIC_AF_POLL_INTERVAL_MS=4000  # polling interval ms when using poll fallback
 NEXT_PUBLIC_AF_PROJECT_ID_HEADER=x-af-project-id
+NEXT_PUBLIC_AF_API_TOKEN=dev-local-token
 ```
 
 Transport Resolution:
@@ -67,6 +68,21 @@ npm start     # serves on http://localhost:3000
 Then visit `http://localhost:3000`.
 
 If the backend isn’t running yet, list pages will render placeholder / empty states; events fallback will silently retry.
+
+### Variable Reference
+
+| Variable | Purpose | Default |
+|----------|---------|---------|
+| `NEXT_PUBLIC_AF_API_BASE_URL` | Base REST API origin | `http://localhost:8050` |
+| `NEXT_PUBLIC_AF_WS_URL` | WS/SSE base (if separate) | unset |
+| `NEXT_PUBLIC_AF_EVENTS_PROTOCOL` | Preferred events transport (`ws`/`sse`/`poll`) | `poll` |
+| `NEXT_PUBLIC_AF_POLL_INTERVAL_MS` | Polling interval (ms) when using `poll` | `4000` |
+| `NEXT_PUBLIC_AF_PROJECT_ID_HEADER` | Custom project scoping header | `x-af-project-id` |
+| `NEXT_PUBLIC_AF_API_TOKEN` | Optional static bearer token (bootstrap auth) | unset |
+
+### Bootstrap Auth
+
+For initial development a simple static bearer token can be provided via `NEXT_PUBLIC_AF_API_TOKEN`. The HTTP wrapper auto-injects `Authorization: Bearer <token>` if set. Replace this with real auth (OIDC / JWT exchange) before exposing publicly.
 
 ## Backend Endpoint Assumptions
 
