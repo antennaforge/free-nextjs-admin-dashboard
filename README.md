@@ -54,7 +54,14 @@ Transport Resolution:
 ```bash
 cd submodules/af-frontend
 npm install
-npm run dev
+npm run dev   # always binds to http://localhost:3000
+```
+
+Production build (also fixed to port 3000):
+
+```bash
+npm run build
+npm start     # serves on http://localhost:3000
 ```
 
 Then visit `http://localhost:3000`.
