@@ -1,14 +1,9 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
-import type { Metadata } from "next";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { listProjects } from "@/lib/agents";
 import type { ProjectSummary } from "@/types/agent";
 
-export const metadata: Metadata = {
-  title: "Projects | AntennaForge",
-  description: "Active AntennaForge projects with status and agent counts",
-};
 
 interface Row extends ProjectSummary { ageSeconds: number }
 
@@ -22,7 +17,7 @@ function StatusBadge({ status }: { status: ProjectSummary["status"] }) {
   return <span className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium text-white ${map[status]}`}>{status}</span>;
 }
 
-export default function ProjectsPage() {
+export default function ProjectsPageClient() {
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
 
@@ -100,3 +95,4 @@ export default function ProjectsPage() {
     </div>
   );
 }
+
