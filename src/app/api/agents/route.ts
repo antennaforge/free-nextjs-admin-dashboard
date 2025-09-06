@@ -7,7 +7,7 @@ import { afConfig } from '@/lib/config';
 
 const PREFIXES = `PREFIX agent: <http://www.antennaforge.io/ontology/agent#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>`;
 
-const AGENTS_QUERY = `${PREFIXES}\nSELECT ?agent ?name ?status ?classLabel WHERE {\n  ?agent a ?cls ; agent:hasName ?name ; agent:hasStatus ?status .\n  OPTIONAL { ?cls rdfs:label ?classLabel }\n  FILTER(STRSTARTS(STR(?cls), "http://www.antennaforge.io/ontology/agent#"))\n}`;
+const AGENTS_QUERY = `${PREFIXES}\nSELECT ?agent ?name ?status ?classLabel ?registered WHERE {\n  ?agent a ?cls ; agent:hasName ?name ; agent:hasStatus ?status .\n  OPTIONAL { ?agent agent:registeredAt ?registered }\n  OPTIONAL { ?cls rdfs:label ?classLabel }\n  FILTER(STRSTARTS(STR(?cls), "http://www.antennaforge.io/ontology/agent#"))\n}`;
 
 export async function GET() {
   try {
@@ -20,7 +20,7 @@ export async function GET() {
         name: b.name.value,
         kind: kind || 'agent',
         status: (b.status?.value || 'unknown') as any,
-        startedAt: undefined,
+  startedAt: b.registered?.value,
       };
     });
     return NextResponse.json(agents);
