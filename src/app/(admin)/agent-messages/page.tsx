@@ -68,7 +68,16 @@ export default function AgentMessagesPage() {
           <span className={`text-xs px-2 py-0.5 rounded font-medium ${status === 'open' ? 'bg-emerald-600 text-white' : status === 'error' ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'}`}>{status}</span>
         </div>
         {messages.length === 0 ? (
-          <div className="text-sm text-slate-500 dark:text-slate-400">No messages yet. (Streaming not implemented)</div>
+          <div className="text-sm text-slate-500 dark:text-slate-400 space-y-2">
+            <p>No messages received yet.</p>
+            <p>
+              Ensure agents are running and emitting lifecycle/project events. If using streaming, set
+              {' '}<code className="px-1 py-0.5 bg-slate-200 dark:bg-slate-700 rounded text-xs">NEXT_PUBLIC_AF_EVENTS_PROTOCOL</code>{' '}
+              to <code className="px-1 py-0.5 bg-slate-200 dark:bg-slate-700 rounded text-xs">ws</code> or <code className="px-1 py-0.5 bg-slate-200 dark:bg-slate-700 rounded text-xs">sse</code> and define
+              {' '}<code className="px-1 py-0.5 bg-slate-200 dark:bg-slate-700 rounded text-xs">NEXT_PUBLIC_AF_WS_URL</code>.
+            </p>
+            <p className="text-xs">Currently connected via: <strong>{status}</strong>. Fallback polling will capture events once they appear.</p>
+          </div>
         ) : (
           <ul className="space-y-2 max-h-[60vh] overflow-auto text-xs font-mono">
             {messages.slice().reverse().map(m => (
