@@ -1,26 +1,30 @@
 import { NextResponse } from 'next/server';
+import { sparqlSelect } from '@/lib/fuseki';
+import { afConfig } from '@/lib/config';
 
-// In-memory mock; in real deployment this will proxy to backend service.
-// Generated at build/runtime; not stateful across hot reloads.
-const MOCK_AGENTS = [
-  {
-    id: 'coordinator-1',
-    name: 'CoordinatorAgent',
-    kind: 'coordinator',
-    status: 'ready',
-    startedAt: new Date(Date.now() - 15_000).toISOString(),
-    capabilities: ['project.create', 'project.thread.open', 'agent.monitor'],
-  },
-  {
-    id: 'ontology-1',
-    name: 'OntologyAgent',
-    kind: 'ontology',
-    status: 'starting',
-    startedAt: new Date(Date.now() - 5_000).toISOString(),
-    capabilities: ['ontology.load', 'ontology.validate'],
-  },
-];
+// Query agents from Fuseki knowledge graph using ontology terms
+// Maps agent:hasName, agent:hasStatus, rdfs:label and class type to UI AgentSummary shape.
+
+const PREFIXES = `PREFIX agent: <http://www.antennaforge.io/ontology/agent#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>`;
+
+const AGENTS_QUERY = `${PREFIXES}\nSELECT ?agent ?name ?status ?classLabel WHERE {\n  ?agent a ?cls ; agent:hasName ?name ; agent:hasStatus ?status .\n  OPTIONAL { ?cls rdfs:label ?classLabel }\n  FILTER(STRSTARTS(STR(?cls), "http://www.antennaforge.io/ontology/agent#"))\n}`;
 
 export async function GET() {
-  return NextResponse.json(MOCK_AGENTS);
+  try {
+    const data = await sparqlSelect(AGENTS_QUERY);
+    const agents = data.results.bindings.map(b => {
+      const uri = b.agent.value;
+      const kind = (b.classLabel?.value || uri.split('#').pop() || '').replace(/Agent$/,'').toLowerCase();
+      return {
+        id: uri,
+        name: b.name.value,
+        kind: kind || 'agent',
+        status: (b.status?.value || 'unknown') as any,
+        startedAt: undefined,
+      };
+    });
+    return NextResponse.json(agents);
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message, fuseki: `${afConfig.fusekiUrl}/${afConfig.fusekiDataset}` }, { status: 500 });
+  }
 }

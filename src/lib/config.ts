@@ -9,6 +9,8 @@ export interface AfFrontendConfig {
   pollIntervalMs: number;
   projectIdHeader: string; // Header used when scoping project-specific requests
   apiAuthToken?: string; // Optional static bearer token for bootstrap auth
+  fusekiUrl: string; // Base Fuseki server URL (no trailing slash)
+  fusekiDataset: string; // Dataset name (e.g., antennaforge)
 }
 
 const DEFAULTS: AfFrontendConfig = {
@@ -18,6 +20,8 @@ const DEFAULTS: AfFrontendConfig = {
   pollIntervalMs: 4000,
   projectIdHeader: 'x-af-project-id',
   apiAuthToken: undefined,
+  fusekiUrl: 'http://localhost:3030',
+  fusekiDataset: 'antennaforge',
 };
 
 function readEnv(name: string): string | undefined {
@@ -33,6 +37,8 @@ export function getConfig(overrides?: Partial<AfFrontendConfig>): AfFrontendConf
     pollIntervalMs: parseInt(readEnv('NEXT_PUBLIC_AF_POLL_INTERVAL_MS') || `${DEFAULTS.pollIntervalMs}`, 10),
     projectIdHeader: readEnv('NEXT_PUBLIC_AF_PROJECT_ID_HEADER') || DEFAULTS.projectIdHeader,
   apiAuthToken: readEnv('NEXT_PUBLIC_AF_API_TOKEN') || DEFAULTS.apiAuthToken,
+  fusekiUrl: readEnv('NEXT_PUBLIC_AF_FUSEKI_URL') || DEFAULTS.fusekiUrl,
+  fusekiDataset: readEnv('NEXT_PUBLIC_AF_FUSEKI_DATASET') || DEFAULTS.fusekiDataset,
   };
   return { ...cfg, ...overrides };
 }
