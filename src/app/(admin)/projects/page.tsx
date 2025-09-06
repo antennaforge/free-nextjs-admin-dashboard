@@ -20,6 +20,20 @@ function StatusBadge({ status }: { status: ProjectSummary["status"] }) {
 export default function ProjectsPageClient() {
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
+  const CACHE_KEY = 'af.projects.cache.v1';
+  // Prefill from cache
+  useEffect(() => {
+    try {
+      const raw = typeof window !== 'undefined' ? localStorage.getItem(CACHE_KEY) : null;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.data)) {
+          setProjects(parsed.data as ProjectSummary[]);
+          if (parsed.refreshedAt) setLastRefresh(new Date(parsed.refreshedAt));
+        }
+      }
+    } catch {}
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -28,7 +42,9 @@ export default function ProjectsPageClient() {
         const data = await listProjects();
         if (!cancelled) {
           setProjects(data);
-          setLastRefresh(new Date());
+          const now = new Date();
+            setLastRefresh(now);
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify({ data, ts: Date.now(), refreshedAt: now.toISOString() })); } catch {}
         }
       } catch (e) {
         // silent for now

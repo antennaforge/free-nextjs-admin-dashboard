@@ -38,6 +38,11 @@ const navItems: NavItem[] = [
     path: "/agents",
   },
   {
+    icon: <BoxCubeIcon />, // placeholder icon for agent messages
+    name: "Agent Messages",
+    path: "/agent-messages",
+  },
+  {
     icon: <BoxCubeIcon />,
     name: "Projects",
     path: "/projects",
@@ -141,14 +146,11 @@ const AppSidebar: React.FC = () => {
                 <span className={`menu-item-text`}>{nav.name}</span>
               )}
               {(isExpanded || isHovered || isMobileOpen) && (
-                <ChevronDownIcon
-                  className={`ml-auto w-5 h-5 transition-transform duration-200  ${
-                    openSubmenu?.type === menuType &&
-                    openSubmenu?.index === index
+                  <span className={`ml-auto w-5 h-5 transition-transform duration-200 flex items-center justify-center ${
+                    openSubmenu?.type === menuType && openSubmenu?.index === index
                       ? "rotate-180 text-brand-500"
                       : ""
-                  }`}
-                />
+                  }`}><ChevronDownIcon /></span>
               )}
             </button>
           ) : (

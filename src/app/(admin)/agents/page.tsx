@@ -1,11 +1,5 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "Agents | AntennaForge",
-  description: "Live AntennaForge agents with status and uptime",
-};
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { listAgents } from "@/lib/agents";
 import type { AgentSummary } from "@/types/agent";
@@ -22,9 +16,27 @@ function StatusBadge({ status }: { status: AgentSummary["status"] }) {
   );
 }
 
-export default function AgentsPage() {
+export default function AgentsPageClient() {
   const [agents, setAgents] = useState<AgentSummary[]>([]);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
+  const CACHE_KEY = 'af.agents.cache.v1';
+  const CACHE_TTL_MS = 30_000; // 30s; refresh anyway on interval
+
+  // Load cached on mount (before fetch) for instant UI
+  useEffect(() => {
+    try {
+      const raw = typeof window !== 'undefined' ? window.localStorage.getItem(CACHE_KEY) : null;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.data)) {
+          if (!parsed.ts || Date.now() - parsed.ts < 5 * 60_000) { // accept up to 5m old for initial display
+            setAgents(parsed.data as AgentSummary[]);
+            if (parsed.refreshedAt) setLastRefresh(new Date(parsed.refreshedAt));
+          }
+        }
+      }
+    } catch {}
+  }, []);
 
   // Fetch agents periodically
   useEffect(() => {
@@ -34,13 +46,17 @@ export default function AgentsPage() {
         const data = await listAgents();
         if (!cancelled) {
           setAgents(data);
-          setLastRefresh(new Date());
+          const now = new Date();
+          setLastRefresh(now);
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ data, ts: Date.now(), refreshedAt: now.toISOString() }));
+          } catch {}
         }
       } catch (e) {
         // swallow for now; could add toast
       }
     }
-    load();
+    load(); // immediate fetch
     const t = setInterval(load, 5000);
     return () => { cancelled = true; clearInterval(t); };
   }, []);
@@ -104,3 +120,4 @@ export default function AgentsPage() {
     </div>
   );
 }
+
