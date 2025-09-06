@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EcommerceMetrics } from "@/components/ecommerce/EcommerceMetrics";
+import { HealthPanel } from "@/components/system/HealthPanel";
 import React from "react";
 import MonthlyTarget from "@/components/ecommerce/MonthlyTarget";
 import MonthlySalesChart from "@/components/ecommerce/MonthlySalesChart";
@@ -22,8 +23,9 @@ export default function Ecommerce() {
         <MonthlySalesChart />
       </div>
 
-      <div className="col-span-12 xl:col-span-5">
+      <div className="col-span-12 xl:col-span-5 space-y-6">
         <MonthlyTarget />
+        <HealthPanel />
       </div>
 
       <div className="col-span-12">
