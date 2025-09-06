@@ -43,6 +43,16 @@ const navItems: NavItem[] = [
     path: "/agent-messages",
   },
   {
+    icon: <BoxCubeIcon />, // placeholder icon
+    name: "Activity Log",
+    path: "/activity",
+  },
+  {
+    icon: <BoxCubeIcon />, // placeholder icon for chat
+    name: "Chat",
+    path: "/chat",
+  },
+  {
     icon: <BoxCubeIcon />,
     name: "Projects",
     path: "/projects",

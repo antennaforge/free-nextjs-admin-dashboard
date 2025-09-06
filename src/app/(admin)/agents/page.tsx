@@ -67,7 +67,9 @@ export default function AgentsPageClient() {
 
   const rows: Row[] = useMemo<Row[]>(() => {
     const now = Date.now();
-    return agents.map((a: AgentSummary) => {
+    return agents
+      .filter(a => (a.kind && a.kind.toLowerCase() !== 'base') && (a.name?.toLowerCase() !== 'baseagent-1'))
+      .map((a: AgentSummary) => {
       let uptimeSeconds = 0;
       if (a.startedAt) {
         const start = Date.parse(a.startedAt);
