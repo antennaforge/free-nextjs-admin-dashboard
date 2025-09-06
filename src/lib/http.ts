@@ -18,14 +18,16 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
   if (afConfig.apiAuthToken && !headers['Authorization'] && !headers['authorization']) {
     headers['Authorization'] = `Bearer ${afConfig.apiAuthToken}`;
   }
-  const res = await fetch(`${afConfig.apiBaseUrl}${path}`, {
+  // If calling a Next.js internal API route (/api/*) we do not prefix with external apiBaseUrl
+  const targetUrl = path.startsWith('/api/') ? path : `${afConfig.apiBaseUrl}${path}`;
+  const res = await fetch(targetUrl, {
     ...opts,
     headers,
     signal: opts.signal || controller?.signal,
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
-    throw new Error(`HTTP ${res.status} ${res.statusText} for ${path}: ${text}`);
+    throw new Error(`HTTP ${res.status} ${res.statusText} for ${targetUrl}: ${text}`);
   }
   const ct = res.headers.get('content-type') || '';
   if (ct.includes('application/json')) {
