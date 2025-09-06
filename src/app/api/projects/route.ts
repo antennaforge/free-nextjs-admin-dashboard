@@ -16,6 +16,13 @@ export async function GET() {
     }));
     return NextResponse.json(projects);
   } catch (e: any) {
-    return NextResponse.json({ error: e.message, fuseki: `${afConfig.fusekiUrl}/${afConfig.fusekiDataset}` }, { status: 500 });
+    const dev = process.env.NODE_ENV !== 'production';
+    const payload: any = { error: dev ? e?.message : 'SPARQL query failed' };
+    if (dev) {
+      payload.stack = e?.stack;
+      payload.query = PROJECTS_QUERY;
+      payload.fuseki = `${afConfig.fusekiUrl}/${afConfig.fusekiDataset}`;
+    }
+    return NextResponse.json(payload, { status: 500 });
   }
 }
